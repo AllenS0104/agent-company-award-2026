@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="zh-CN" class="dark scroll-smooth">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Agent Company · Beyondsoft 2026 AI 大奖申报</title>
+<meta name="description" content="Agent Company — 多 AI 协作讨论与执行框架。9 个专业 Agent × 5 种协作工作流，让 AI 团队像真实研发组织一样协作。" />
+
+<!-- Tailwind CDN -->
+<script src="vendor/tailwind.min.js"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          brand:   { 50:'#eef4ff',100:'#d9e6ff',300:'#7aa6ff',500:'#3b6cf6',600:'#2952d4',700:'#1f3fa8' },
+          accent:  { 400:'#22d3ee',500:'#06b6d4',600:'#0891b2' },
+          ink:     { 900:'#0a0d14',800:'#10141d',700:'#171c28',600:'#1f2533',500:'#2a3142' },
+        },
+        fontFamily: { sans: ['Inter','-apple-system','BlinkMacSystemFont','"Segoe UI"','"PingFang SC"','"Microsoft YaHei"','sans-serif'] },
+        boxShadow: { glow: '0 0 0 1px rgba(122,166,255,.15), 0 8px 30px -10px rgba(59,108,246,.45)' },
+      }
+    }
+  }
+</script>
+
+<!-- Alpine + Chart.js + qrcode.js -->
+<script defer src="vendor/alpine.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+
+<style>
+  html,body{background:#0a0d14;color:#e5e7eb;}
+  /* Gradient hero blob */
+  .hero-blob{background:
+    radial-gradient(60% 60% at 20% 10%, rgba(59,108,246,.35), transparent 60%),
+    radial-gradient(50% 50% at 90% 30%, rgba(34,211,238,.25), transparent 60%),
+    radial-gradient(60% 60% at 50% 100%, rgba(168,85,247,.20), transparent 60%);}
+  .glass{background:rgba(23,28,40,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.07);}
+  .card{background:linear-gradient(180deg,rgba(31,37,51,.6),rgba(16,20,29,.6)); border:1px solid rgba(255,255,255,.06);}
+  .grid-dots{background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px); background-size:22px 22px;}
+  .ring-grad{background:linear-gradient(135deg,#3b6cf6,#22d3ee);}
+  .tab-active{background:linear-gradient(135deg,#3b6cf6,#22d3ee); color:white; box-shadow:0 8px 24px -8px rgba(59,108,246,.6);}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .6rem;border-radius:9999px;font-size:.72rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);}
+  .todo-hl{background:linear-gradient(90deg,#facc15 0%,#fde68a 100%); color:#111; padding:.05rem .35rem; border-radius:.25rem; font-weight:600; font-size:.78em; letter-spacing:.02em;}
+  details>summary{list-style:none;cursor:pointer;}
+  details>summary::-webkit-details-marker{display:none;}
+  /* Subtle entrance */
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .float-soft{animation:float 6s ease-in-out infinite;}
+  /* Workflow flow nodes */
+  .flow-node{position:relative;}
+  .flow-node::after{content:'→';position:absolute;right:-1.1rem;top:50%;transform:translateY(-50%);color:#7aa6ff;font-weight:700;}
+  .flow-node:last-child::after{content:'';}
+  /* Section heading underline */
+  .h-grad{background:linear-gradient(90deg,#7aa6ff,#22d3ee); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  /* Draft ribbon */
+  .ribbon{position:fixed;top:14px;left:-44px;transform:rotate(-30deg);background:#facc15;color:#111;font-weight:700;padding:4px 60px;font-size:12px;letter-spacing:.1em;z-index:60;box-shadow:0 6px 14px rgba(0,0,0,.4);}
+  /* Print friendly */
+  @media print{.no-print{display:none!important}body{background:white;color:black}}
+</style>
+</head>
+<body x-data="award()" x-init="init()" class="font-sans antialiased">
+
+<!-- 草案版本 Ribbon -->
+<div class="ribbon no-print" x-text="t.draftRibbon"></div>
+
+<!-- ============== NAV ============== -->
+<nav class="no-print sticky top-0 z-50 glass">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+    <a href="#hero" class="flex items-center gap-2">
+      <span class="w-8 h-8 rounded-lg ring-grad flex items-center justify-center text-white font-black">A</span>
+      <span class="font-semibold tracking-wide">Agent Company</span>
+    </a>
+    <div class="hidden md:flex items-center gap-5 text-sm text-gray-300">
+      <a href="#value"     class="hover:text-white" x-text="t.nav.value"></a>
+      <a href="#arch"      class="hover:text-white" x-text="t.nav.arch"></a>
+      <a href="#matrix"    class="hover:text-white" x-text="t.nav.matrix"></a>
+      <a href="#cases"     class="hover:text-white" x-text="t.nav.cases"></a>
+      <a href="#metrics"   class="hover:text-white" x-text="t.nav.metrics"></a>
+      <a href="#quality"   class="hover:text-white" x-text="t.nav.quality"></a>
+      <a href="#team"      class="hover:text-white" x-text="t.nav.team"></a>
+    </div>
+    <div class="flex items-center gap-2">
+      <button @click="lang='zh'" :class="lang==='zh'?'tab-active':'bg-white/5 text-gray-300'" class="px-2.5 py-1 rounded-md text-xs font-semibold">中文</button>
+      <button @click="lang='en'" :class="lang==='en'?'tab-active':'bg-white/5 text-gray-300'" class="px-2.5 py-1 rounded-md text-xs font-semibold">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<header id="hero" class="relative overflow-hidden">
+  <div class="hero-blob absolute inset-0 -z-10"></div>
+  <div class="grid-dots absolute inset-0 -z-10 opacity-60"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 md:pt-24 md:pb-28">
+    <div class="flex flex-wrap items-center gap-2 mb-6">
+      <span class="chip text-brand-300 border-brand-500/40 bg-brand-500/10">Beyondsoft 博彦科技 · 2026 AI 大奖</span>
+      <span class="chip" x-text="t.hero.category"></span>
+      <span class="chip text-amber-300 border-amber-400/30 bg-amber-400/10" x-text="t.hero.fallback"></span>
+    </div>
+    <h1 class="text-4xl md:text-6xl font-black tracking-tight leading-tight">
+      <span class="h-grad">Agent Company</span>
+      <span class="block mt-2 text-2xl md:text-4xl text-gray-200 font-bold" x-text="t.hero.tagline"></span>
+    </h1>
+    <p class="mt-6 max-w-3xl text-lg text-gray-300 leading-relaxed" x-text="t.hero.subtitle"></p>
+    <p class="mt-3 max-w-3xl text-xs md:text-sm text-gray-400 leading-relaxed opacity-70" x-show="lang==='zh'">项目由 Beyondsoft 博彦科技团队主导研发，作者 Allen Song 为 Beyondsoft 派驻 Microsoft 工程师；GitHub 仓库为开发期个人托管，正式申报时迁移至 Beyondsoft 组织</p>
+    <p class="mt-3 max-w-3xl text-xs md:text-sm text-gray-400 leading-relaxed opacity-70" x-show="lang==='en'">Developed by Beyondsoft team. Author Allen Song is a Beyondsoft engineer on assignment at Microsoft. Repository currently under personal hosting during development; to be transferred to Beyondsoft org upon formal submission.</p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <div class="flex flex-col items-start gap-2">
+        <a href="https://github.com/AllenS0104/agent-company" target="_blank"
+           class="inline-flex items-center gap-2 px-5 py-3 rounded-lg ring-grad text-white font-semibold shadow-glow hover:scale-[1.02] transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.7 5.5.7 11.8c0 5 3.2 9.3 7.7 10.8.6.1.8-.2.8-.6v-2c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.3-5.1-5.6 0-1.2.4-2.2 1.2-3-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.2.9-.3 1.9-.4 2.8-.4.9 0 1.9.1 2.8.4 2.2-1.5 3.1-1.2 3.1-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3 0 4.3-2.6 5.3-5.1 5.6.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.5-1.5 7.7-5.8 7.7-10.8C23.3 5.5 18.3.5 12 .5z"/></svg>
+          <span x-text="t.hero.ctaGithub"></span>
+        </a>
+        <span class="todo-hl">[TODO: 申报前迁移至 Beyondsoft org]</span>
+      </div>
+      <a href="#cases" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg glass hover:bg-white/10 transition font-semibold">
+        ▶ <span x-text="t.hero.ctaDemo"></span>
+      </a>
+      <a href="#matrix" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg glass hover:bg-white/10 transition font-semibold text-gray-200">
+        <span x-text="t.hero.ctaMatrix"></span>
+      </a>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3">
+      <template x-for="k in t.hero.kpis" :key="k.label">
+        <div class="card rounded-xl p-4">
+          <div class="text-3xl font-black h-grad" x-text="k.value"></div>
+          <div class="text-xs text-gray-400 mt-1" x-text="k.label"></div>
+        </div>
+      </template>
+    </div>
+  </div>
+</header>
+
+<!-- ============== VALUE PROPS ============== -->
+<section id="value" class="py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-black mb-2"><span class="h-grad" x-text="t.value.title"></span></h2>
+    <p class="text-gray-400 max-w-3xl mb-10" x-text="t.value.subtitle"></p>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      <template x-for="(v,i) in t.value.items" :key="i">
+        <div class="card rounded-2xl p-6 hover:shadow-glow transition">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-10 h-10 rounded-lg ring-grad flex items-center justify-center text-xl" x-text="v.icon"></span>
+            <div class="text-4xl font-black h-grad" x-text="v.num"></div>
+          </div>
+          <div class="font-semibold text-lg" x-text="v.title"></div>
+          <p class="mt-2 text-sm text-gray-400 leading-relaxed" x-text="v.desc"></p>
+          <div class="mt-3 text-[11px] text-amber-300/90" x-show="v.todo"><span class="todo-hl" x-text="v.todo"></span></div>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ARCHITECTURE ============== -->
+<section id="arch" class="py-20 bg-ink-800/40 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-black mb-2"><span class="h-grad" x-text="t.arch.title"></span></h2>
+    <p class="text-gray-400 max-w-3xl mb-10" x-text="t.arch.subtitle"></p>
+
+    <div class="card rounded-2xl p-4 md:p-8 overflow-x-auto">
+      <svg viewBox="0 0 980 560" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture">
+        <defs>
+          <linearGradient id="lg1" x1="0" x2="1"><stop offset="0" stop-color="#3b6cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+          <linearGradient id="lg2" x1="0" x2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+          <linearGradient id="lg3" x1="0" x2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#7aa6ff"/>
+          </marker>
+          <style>
+            .lyr{fill:url(#lg1); opacity:.18; stroke:rgba(255,255,255,.15)}
+            .lbl{font:600 14px Inter,sans-serif; fill:#e5e7eb}
+            .sub{font:400 11px Inter,sans-serif; fill:#9ca3af}
+            .pill{fill:#1f2533; stroke:rgba(255,255,255,.12)}
+            .pillText{font:600 11.5px Inter,sans-serif; fill:#e5e7eb; text-anchor:middle}
+            .arrow{stroke:#7aa6ff; stroke-width:1.6; fill:none; marker-end:url(#arr)}
+          </style>
+        </defs>
+
+        <!-- Layer 1: UI -->
+        <rect class="lyr" x="40" y="30" width="900" height="70" rx="14"/>
+        <text class="lbl" x="60" y="58">① 用户接口层 / UI Layer</text>
+        <text class="sub" x="60" y="76">CLI · Web (React 19) · REST/SSE API · GitHub OAuth</text>
+        <g>
+          <rect class="pill" x="640" y="48" width="78" height="32" rx="16"/><text class="pillText" x="679" y="68">CLI</text>
+          <rect class="pill" x="728" y="48" width="78" height="32" rx="16"/><text class="pillText" x="767" y="68">Web UI</text>
+          <rect class="pill" x="816" y="48" width="106" height="32" rx="16"/><text class="pillText" x="869" y="68">REST / SSE</text>
+        </g>
+
+        <!-- Layer 2: Orchestration -->
+        <rect class="lyr" x="40" y="120" width="900" height="80" rx="14"/>
+        <text class="lbl" x="60" y="148">② 调度层 / Orchestration</text>
+        <text class="sub" x="60" y="166">Planner · Moderator · Judge · 状态机 (open→discussing→deciding→executing→reviewing→closed)</text>
+        <g>
+          <rect class="pill" x="600" y="142" width="86" height="32" rx="16"/><text class="pillText" x="643" y="162">Planner</text>
+          <rect class="pill" x="696" y="142" width="100" height="32" rx="16"/><text class="pillText" x="746" y="162">Moderator</text>
+          <rect class="pill" x="806" y="142" width="78" height="32" rx="16"/><text class="pillText" x="845" y="162">Judge</text>
+        </g>
+
+        <!-- Layer 3: Bus -->
+        <rect class="lyr" x="40" y="220" width="900" height="56" rx="14"/>
+        <text class="lbl" x="60" y="248">③ 消息总线 / Message Bus</text>
+        <text class="sub" x="60" y="265">Pub/Sub · 证据优先协议 {claim, evidence, risk, next_step}</text>
+
+        <!-- Layer 4: Agents -->
+        <rect class="lyr" x="40" y="296" width="900" height="110" rx="14"/>
+        <text class="lbl" x="60" y="324">④ Agent 团队 / 9 Specialist Agents</text>
+        <g>
+          <!-- 9 agent pills -->
+          <g transform="translate(60,340)">
+            <rect class="pill" width="90" height="32" rx="16"/><text class="pillText" x="45" y="20">💡 Idea</text>
+          </g>
+          <g transform="translate(160,340)"><rect class="pill" width="110" height="32" rx="16"/><text class="pillText" x="55" y="20">🏗️ Architect</text></g>
+          <g transform="translate(280,340)"><rect class="pill" width="90" height="32" rx="16"/><text class="pillText" x="45" y="20">💻 Coder</text></g>
+          <g transform="translate(380,340)"><rect class="pill" width="110" height="32" rx="16"/><text class="pillText" x="55" y="20">🔍 Reviewer</text></g>
+          <g transform="translate(500,340)"><rect class="pill" width="80" height="32" rx="16"/><text class="pillText" x="40" y="20">🧪 QA</text></g>
+          <g transform="translate(590,340)"><rect class="pill" width="100" height="32" rx="16"/><text class="pillText" x="50" y="20">🛡️ Security</text></g>
+          <g transform="translate(700,340)"><rect class="pill" width="100" height="32" rx="16"/><text class="pillText" x="50" y="20">🚀 DevOps</text></g>
+          <g transform="translate(810,340)"><rect class="pill" width="80" height="32" rx="16"/><text class="pillText" x="40" y="20">📝 Docs</text></g>
+          <g transform="translate(60,378)"><rect class="pill" width="80" height="20" rx="10"/><text class="pillText" x="40" y="14">⚡ Perf</text></g>
+        </g>
+
+        <!-- Layer 5: Tools -->
+        <rect class="lyr" x="40" y="426" width="540" height="60" rx="14"/>
+        <text class="lbl" x="60" y="452">⑤ 工具层 / Tools</text>
+        <text class="sub" x="60" y="470">Git · pytest · ruff · Executor · Exporter · Artifact Store</text>
+
+        <!-- Layer 6: LLM Providers -->
+        <rect x="600" y="426" width="340" height="60" rx="14" fill="url(#lg2)" opacity=".22" stroke="rgba(255,255,255,.15)"/>
+        <text class="lbl" x="620" y="452">⑥ LLM Provider</text>
+        <text class="sub" x="620" y="470">GitHub Models · OpenAI · Gemini · Claude</text>
+
+        <!-- Layer 7: Memory -->
+        <rect x="40" y="506" width="900" height="40" rx="14" fill="url(#lg3)" opacity=".18" stroke="rgba(255,255,255,.15)"/>
+        <text class="lbl" x="60" y="532">⑦ 智能记忆 · 工件存档 · Markdown 导出 · 跨讨论关联</text>
+
+        <!-- Arrows -->
+        <path class="arrow" d="M490,100 L490,120"/>
+        <path class="arrow" d="M490,200 L490,220"/>
+        <path class="arrow" d="M490,276 L490,296"/>
+        <path class="arrow" d="M310,406 L310,426"/>
+        <path class="arrow" d="M770,406 L770,426"/>
+      </svg>
+    </div>
+
+    <p class="mt-4 text-xs text-gray-500" x-text="t.arch.note"></p>
+  </div>
+</section>
+
+<!-- ============== 9×5 MATRIX (Tabs) ============== -->
+<section id="matrix" class="py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-black mb-2"><span class="h-grad" x-text="t.matrix.title"></span></h2>
+    <p class="text-gray-400 max-w-3xl mb-8" x-text="t.matrix.subtitle"></p>
+
+    <!-- Workflow tabs -->
+    <div class="flex flex-wrap gap-2 mb-6">
+      <template x-for="(w,i) in workflows" :key="w.id">
+        <button @click="activeWf=i"
+                :class="activeWf===i?'tab-active':'bg-white/5 text-gray-300 hover:bg-white/10'"
+                class="px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+          <span x-text="w.icon"></span>
+          <span x-text="lang==='zh'?w.nameZh:w.nameEn"></span>
+        </button>
+      </template>
+    </div>
+
+    <!-- Active workflow detail -->
+    <template x-for="(w,i) in workflows" :key="'d'+w.id">
+      <div x-show="activeWf===i" x-transition class="card rounded-2xl p-6 md:p-8">
+        <div class="flex flex-wrap gap-4 items-start justify-between mb-6">
+          <div>
+            <div class="text-2xl font-bold flex items-center gap-2"><span x-text="w.icon"></span><span x-text="lang==='zh'?w.nameZh:w.nameEn"></span></div>
+            <p class="text-sm text-gray-400 mt-2 max-w-2xl" x-text="lang==='zh'?w.descZh:w.descEn"></p>
+          </div>
+          <span class="chip text-accent-400 border-accent-400/30 bg-accent-400/10" x-text="lang==='zh'?w.fitZh:w.fitEn"></span>
+        </div>
+
+        <!-- Flow nodes -->
+        <div class="flex flex-wrap items-center gap-6 mb-8">
+          <template x-for="(n,k) in w.flow" :key="k">
+            <div class="flow-node flex flex-col items-center text-center min-w-[90px]">
+              <span class="w-12 h-12 rounded-full ring-grad flex items-center justify-center text-xl shadow-glow" x-text="n.icon"></span>
+              <span class="mt-2 text-sm font-semibold" x-text="lang==='zh'?n.zh:n.en"></span>
+            </div>
+          </template>
+        </div>
+
+        <!-- Participating agents grid -->
+        <div class="grid grid-cols-3 md:grid-cols-9 gap-2">
+          <template x-for="a in agents" :key="a.id">
+            <div :class="w.participants.includes(a.id) ? 'opacity-100 border-brand-500/50 bg-brand-500/10' : 'opacity-30'"
+                 class="border border-white/10 rounded-lg p-2 text-center transition">
+              <div class="text-xl" x-text="a.icon"></div>
+              <div class="text-[11px] mt-1 font-semibold" x-text="a.name"></div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </template>
+
+    <!-- Agent legend grid -->
+    <div class="mt-10">
+      <h3 class="font-bold text-lg mb-3 text-gray-200" x-text="t.matrix.agentsTitle"></h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2">
+        <template x-for="a in agents" :key="a.id">
+          <div class="card rounded-lg p-3 text-center hover:shadow-glow transition">
+            <div class="text-2xl" x-text="a.icon"></div>
+            <div class="font-semibold text-sm mt-1" x-text="a.name"></div>
+            <div class="text-[10.5px] text-gray-400 mt-0.5 leading-tight" x-text="lang==='zh'?a.dutyZh:a.dutyEn"></div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== CASES ============== -->
+<section id="cases" class="py-20 bg-ink-800/40 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-black mb-2"><span class="h-grad" x-text="t.cases.title"></span></h2>
+    <p class="text-gray-400 max-w-3xl mb-8" x-text="t.cases.subtitle"></p>
+
+    <div class="space-y-4">
+      <template x-for="(c,i) in t.cases.items" :key="i">
+        <details class="card rounded-2xl overflow-hidden" :open="i===0">
+          <summary class="p-5 md:p-6 flex flex-wrap items-center gap-4 hover:bg-white/5 transition">
+            <span class="w-12 h-12 rounded-xl ring-grad flex items-center justify-center text-2xl" x-text="c.icon"></span>
+            <div class="flex-1 min-w-[200px]">
+              <div class="font-bold text-lg" x-text="c.title"></div>
+              <div class="text-sm text-gray-400 mt-0.5" x-text="c.summary"></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <template x-for="b in c.badges" :key="b">
+                <span class="chip text-brand-300 border-brand-500/30 bg-brand-500/10" x-text="b"></span>
+              </template>
+            </div>
+            <span class="text-gray-400 text-xl ml-2">▾</span>
+          </summary>
+          <div class="px-5 md:px-6 pb-6 grid md:grid-cols-2 gap-6 border-t border-white/5 pt-6">
+            <div>
+              <h4 class="font-bold text-accent-400 text-sm mb-2 uppercase tracking-wider" x-text="t.cases.lbl.problem"></h4>
+              <p class="text-sm text-gray-300 leading-relaxed" x-text="c.problem"></p>
+
+              <h4 class="font-bold text-accent-400 text-sm mt-5 mb-2 uppercase tracking-wider" x-text="t.cases.lbl.flow"></h4>
+              <ol class="list-decimal list-inside space-y-1.5 text-sm text-gray-300">
+                <template x-for="s in c.flow" :key="s"><li x-text="s"></li></template>
+              </ol>
+
+              <h4 class="font-bold text-accent-400 text-sm mt-5 mb-2 uppercase tracking-wider" x-text="t.cases.lbl.assets"></h4>
+              <div class="flex flex-wrap gap-2">
+                <template x-for="a in c.assets" :key="a">
+                  <span class="chip" x-text="a"></span>
+                </template>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-bold text-accent-400 text-sm mb-2 uppercase tracking-wider" x-text="t.cases.lbl.metrics"></h4>
+              <div class="space-y-2">
+                <template x-for="m in c.metrics" :key="m.k">
+                  <div class="flex justify-between gap-3 p-2.5 rounded-lg bg-white/5 border border-white/5">
+                    <span class="text-sm text-gray-300" x-text="m.k"></span>
+                    <span class="text-sm font-bold text-accent-400" x-text="m.v"></span>
+                  </div>
+                </template>
+              </div>
+
+              <h4 class="font-bold text-accent-400 text-sm mt-5 mb-2 uppercase tracking-wider" x-text="t.cases.lbl.evidence"></h4>
+              <ul class="space-y-1.5 text-sm text-gray-300">
+                <template x-for="e in c.evidence" :key="e">
+                  <li class="flex items-start gap-2"><span class="text-brand-300 mt-0.5">▸</span><span x-text="e"></span></li>
+                </template>
+              </ul>
+
+              <div class="mt-5 p-3 rounded-lg border border-amber-400/30 bg-amber-400/5 text-xs text-amber-200">
+                <span class="todo-hl" x-text="c.todo"></span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- ============== METRICS DASHBOARD ============== -->
+<section id="metrics" class="py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-black mb-2"><span class="h-grad" x-text="t.metrics.title"></span></h2>
+    <p class="text-gray-400 max-w-3xl mb-2" x-text="t.metrics.subtitle"></p>
+    <p class="text-xs text-amber-300 mb-8"><span class="todo-hl" x-text="t.metrics.todo"></span></p>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="card rounded-2xl p-5">
+        <div class="font-bold text-gray-200 mb-2" x-text="t.metrics.charts.hours"></div>
+        <canvas id="chartHours" height="220"></canvas>
+      </div>
+      <div class="card rounded-2xl p-5">
+        <div class="font-bold text-gray-200 mb-2" x-text="t.metrics.charts.review"></div>
+        <canvas id="chartReview" height="220"></canvas>
+      </div>
+      <div class="card rounded-2xl p-5">
+        <div class="font-bold text-gray-200 mb-2" x-text="t.metrics.charts.reuse"></div>
+        <canvas id="chartReuse" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ENGINEERING QUALITY ============== -->
+<section id="quality" class="py-20 bg-ink-800/40 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-black mb-2"><span class="h-grad" x-text="t.quality.title"></span></h2>
+    <p class="text-gray-400 max-w-3xl mb-10" x-text="t.quality.subtitle"></p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <template x-for="(q,i) in t.quality.items" :key="i">
+        <div class="card rounded-2xl p-5 hover:shadow-glow transition">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl" x-text="q.icon"></span>
+            <span class="chip text-emerald-300 border-emerald-400/30 bg-emerald-400/10" x-text="q.status"></span>
+          </div>
+          <div class="text-3xl font-black mt-3 h-grad" x-text="q.num"></div>
+          <div class="font-semibold text-sm mt-1 text-gray-200" x-text="q.title"></div>
+          <div class="text-xs text-gray-400 mt-1" x-text="q.desc"></div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Verified evidence list -->
+    <div class="mt-8 card rounded-2xl p-6">
+      <h3 class="font-bold mb-3" x-text="t.quality.evidenceTitle"></h3>
+      <div class="grid md:grid-cols-2 gap-x-8 gap-y-2 text-sm text-gray-300">
+        <template x-for="e in t.quality.evidence" :key="e">
+          <div class="flex items-start gap-2"><span class="text-emerald-400">✓</span><span x-text="e"></span></div>
+        </template>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== TEAM ============== -->
+<section id="team" class="py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-black mb-2"><span class="h-grad" x-text="t.team.title"></span></h2>
+    <p class="text-gray-400 max-w-3xl mb-10" x-text="t.team.subtitle"></p>
+
+    <div x-show="team.members.length >= 3" class="grid sm:grid-cols-2 md:grid-cols-3 gap-5">
+      <template x-for="(m,i) in team.members" :key="i">
+        <div class="card rounded-2xl p-5 hover:shadow-glow transition">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full ring-grad flex items-center justify-center text-lg font-black text-white" x-text="m.initial"></div>
+            <div>
+              <div class="font-bold" x-text="m.name"></div>
+              <div class="text-xs text-gray-400" x-text="m.role"></div>
+            </div>
+          </div>
+          <p class="text-sm text-gray-300 mt-3 leading-relaxed" x-text="m.contrib"></p>
+        </div>
+      </template>
+    </div>
+
+    <div x-show="team.members.length < 3" class="glass rounded-2xl p-10 md:p-14 text-center flex flex-col items-center justify-center min-h-[260px]">
+      <svg class="w-16 h-16 text-brand-300 mb-5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <h3 class="text-2xl font-black h-grad" x-show="lang==='zh'">核心团队信息整理中</h3>
+      <h3 class="text-2xl font-black h-grad" x-show="lang==='en'">Core team profile under preparation</h3>
+      <p class="mt-3 text-sm text-gray-400 leading-relaxed" x-show="lang==='zh'">正式申报版本将完整披露团队成员、分工与贡献</p>
+      <p class="mt-3 text-sm text-gray-400 leading-relaxed" x-show="lang==='en'">Full team disclosure in formal submission</p>
+    </div>
+
+    <p class="mt-4 text-xs text-amber-300"><span class="todo-hl" x-text="t.team.todo"></span></p>
+  </div>
+</section>
+
+<!-- ============== ASSETS ============== -->
+<section id="assets" class="py-20 bg-ink-800/40 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-black mb-2"><span class="h-grad" x-text="t.assets.title"></span></h2>
+    <p class="text-gray-400 max-w-3xl mb-10" x-text="t.assets.subtitle"></p>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <template x-for="(g,i) in t.assets.groups" :key="i">
+        <div class="card rounded-2xl p-5">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-xl" x-text="g.icon"></span>
+            <h3 class="font-bold" x-text="g.title"></h3>
+          </div>
+          <ul class="space-y-2">
+            <template x-for="it in g.items" :key="it">
+              <li class="flex items-start gap-2 text-sm text-gray-300"><span class="text-accent-400 mt-0.5">●</span><span x-text="it"></span></li>
+            </template>
+          </ul>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer class="py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="card rounded-2xl p-6 md:p-10 grid md:grid-cols-3 gap-8 items-center">
+      <div class="md:col-span-2">
+        <div class="text-2xl font-black h-grad mb-2" x-text="t.footer.title"></div>
+        <p class="text-gray-300 leading-relaxed mb-4" x-text="t.footer.desc"></p>
+        <div class="flex flex-wrap gap-2 text-sm">
+          <a href="https://github.com/AllenS0104/agent-company" target="_blank"
+             class="inline-flex items-center gap-2 px-4 py-2 rounded-lg ring-grad text-white font-semibold">
+            GitHub ↗
+          </a>
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-lg glass">
+            📧 <span class="todo-hl">[TODO: Beyondsoft 联系邮箱]</span>
+          </span>
+          <span class="chip">License: MIT</span>
+        </div>
+        <p class="mt-4 text-xs text-gray-500" x-text="t.footer.legal"></p>
+      </div>
+      <div class="flex flex-col items-center md:items-end gap-2">
+        <div id="qr" class="bg-white p-3 rounded-lg"></div>
+        <div class="text-xs text-gray-400" x-text="t.footer.scan"></div>
+      </div>
+    </div>
+    <div class="text-center text-xs text-gray-600 mt-8">
+      © 2026 Agent Company · Built for Beyondsoft AI Awards · Single-file HTML, offline ready.
+      <span x-show="lang==='zh'">依赖文件位于 ./vendor/，整体打包分发。</span><span x-show="lang==='en'">Dependencies under ./vendor/, bundled for distribution.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============== APP DATA ============== -->
+<script>
+function award(){
+  return {
+    lang: 'zh',
+    activeWf: 0,
+    // 填入 ≥3 个成员后会自动显示 grid
+    team: { members: [] },
+
+    agents: [
+      { id:'idea',      icon:'💡', name:'Idea',      dutyZh:'需求·用户故事', dutyEn:'Reqs · User Stories'},
+      { id:'architect', icon:'🏗️', name:'Architect', dutyZh:'系统设计',       dutyEn:'System Design'},
+      { id:'coder',     icon:'💻', name:'Coder',     dutyZh:'代码实现',       dutyEn:'Implementation'},
+      { id:'reviewer',  icon:'🔍', name:'Reviewer',  dutyZh:'代码审查',       dutyEn:'Code Review'},
+      { id:'qa',        icon:'🧪', name:'QA',        dutyZh:'测试设计',       dutyEn:'Test Design'},
+      { id:'security',  icon:'🛡️', name:'Security', dutyZh:'安全评估',       dutyEn:'Threat Modeling'},
+      { id:'devops',    icon:'🚀', name:'DevOps',    dutyZh:'CI/CD·部署',     dutyEn:'CI/CD · Deploy'},
+      { id:'docs',      icon:'📝', name:'Docs',      dutyZh:'文档·ADR',       dutyEn:'Docs · ADR'},
+      { id:'perf',      icon:'⚡', name:'Perf',      dutyZh:'性能分析',       dutyEn:'Performance'},
+    ],
+
+    workflows: [
+      { id:'debate', icon:'⚖️', nameZh:'Debate → Synthesize 辩论收敛', nameEn:'Debate → Synthesize',
+        descZh:'多角色就同一议题独立提案，由 Judge 汇总收敛形成决策。', descEn:'Roles propose independently, Judge synthesizes decision.',
+        fitZh:'方案选型 · 架构权衡', fitEn:'Option Selection · Trade-off',
+        participants:['idea','architect','coder','reviewer'],
+        flow:[
+          {icon:'💡',zh:'独立提案',en:'Propose'},
+          {icon:'🗣️',zh:'交叉质询',en:'Cross-Q'},
+          {icon:'🏗️',zh:'修订方案',en:'Refine'},
+          {icon:'⚖️',zh:'Judge 收敛',en:'Synthesize'},
+          {icon:'📜',zh:'决策记录',en:'ADR'},
+        ]},
+      { id:'pair', icon:'👯', nameZh:'Pair Programming 结对编程', nameEn:'Pair Programming',
+        descZh:'Architect 设计 → Coder 实现 → Reviewer/QA 实时反馈，快速迭代高质量模块。', descEn:'Architect → Coder, with live Reviewer/QA feedback.',
+        fitZh:'快速迭代 · 高质量模块', fitEn:'Fast Iteration',
+        participants:['architect','coder','reviewer','qa'],
+        flow:[
+          {icon:'🏗️',zh:'设计接口',en:'Design'},
+          {icon:'💻',zh:'编码',en:'Code'},
+          {icon:'🔍',zh:'即时审查',en:'Live Review'},
+          {icon:'🧪',zh:'单测验证',en:'Unit Test'},
+        ]},
+      { id:'redblue', icon:'🛡️', nameZh:'Red Team vs Blue Team 红蓝对抗', nameEn:'Red Team vs Blue Team',
+        descZh:'蓝队提出方案，红队从安全/性能/可维护性角度对抗审查，Judge 决策。', descEn:'Blue proposes, Red challenges; Judge decides.',
+        fitZh:'安全敏感 · 高稳定性', fitEn:'Security · Stability',
+        participants:['idea','architect','coder','reviewer','security','qa'],
+        flow:[
+          {icon:'🔵',zh:'蓝队方案',en:'Blue Proposal'},
+          {icon:'🔴',zh:'红队攻击',en:'Red Challenge'},
+          {icon:'🔁',zh:'回合迭代',en:'Rounds'},
+          {icon:'⚖️',zh:'Judge 判定',en:'Verdict'},
+        ]},
+      { id:'spec', icon:'📐', nameZh:'Spec-first 契约驱动', nameEn:'Spec-first',
+        descZh:'Architect 先定契约 → QA 反向写测试 → Coder 实现 → Reviewer 验收。', descEn:'Architect defines spec → QA writes tests → Coder implements → Reviewer accepts.',
+        fitZh:'多模块协作 · 契约稳定', fitEn:'Multi-module · Contracts',
+        participants:['architect','qa','coder','reviewer','docs'],
+        flow:[
+          {icon:'📐',zh:'定义契约',en:'Define Spec'},
+          {icon:'🧪',zh:'契约测试',en:'Contract Test'},
+          {icon:'💻',zh:'实现',en:'Implement'},
+          {icon:'🔍',zh:'验收',en:'Accept'},
+          {icon:'📝',zh:'文档归档',en:'Docs'},
+        ]},
+      { id:'tdd', icon:'🔄', nameZh:'TDD Loop 红绿重构', nameEn:'TDD Loop',
+        descZh:'QA 写失败测试 → Coder 最小实现通过 → Reviewer 引导重构，闭环。', descEn:'Red → Green → Refactor cycle for core logic.',
+        fitZh:'算法 · 核心逻辑', fitEn:'Algorithms · Core',
+        participants:['qa','coder','reviewer','perf'],
+        flow:[
+          {icon:'🔴',zh:'红：失败测试',en:'Red'},
+          {icon:'🟢',zh:'绿：最小实现',en:'Green'},
+          {icon:'🔵',zh:'蓝：重构',en:'Refactor'},
+          {icon:'⚡',zh:'Perf 评估',en:'Perf Check'},
+        ]},
+    ],
+
+    t_zh: {
+      draftRibbon: '草案版本 DRAFT',
+      nav:{value:'价值',arch:'架构',matrix:'9×5 矩阵',cases:'案例',metrics:'指标',quality:'工程',team:'团队'},
+      hero:{
+        category:'首选：AI 项目成功奖（团队）',
+        fallback:'备选：AI 英雄奖（团队）+ AI 贡献奖（个人）',
+        tagline:'多 AI 协作讨论与执行框架',
+        subtitle:'让 AI Agent 团队像真实研发组织一样协作 —— 9 个专业角色、5 种工作流、4 个 LLM Provider、证据优先协议、SSE 实时流式、智能记忆与 Markdown 导出，把"AI 提效"变成可复用、可验证、可量化的工程能力。',
+        ctaGithub:'GitHub 仓库',
+        ctaDemo:'查看真实案例',
+        ctaMatrix:'9×5 工作流矩阵',
+        kpis:[
+          {value:'9',     label:'专业 Agent 角色'},
+          {value:'5',     label:'协作工作流'},
+          {value:'4',     label:'LLM Provider 适配'},
+          {value:'13,405',label:'代码行数 (100 文件)'},
+        ]
+      },
+      value:{
+        title:'三个核心价值数字',
+        subtitle:'将"AI 提效"转化为可量化、可复用、可验证的工程能力。下列区间为参考预估，待真实案例数据回填。',
+        items:[
+          {icon:'⏱️', num:'-30%~50%', title:'需求澄清·方案初稿时间节省',
+            desc:'多 Agent 并行提议 + Judge 收敛，把"反复开会拉齐"前置到一次结构化讨论。',
+            todo:'TODO: 填入真实工时节省数据（前后对比小时数）'},
+          {icon:'🔍', num:'+3~5', title:'每次评审提前发现的风险/缺陷',
+            desc:'Red-Blue 对抗 + Security/Perf/QA 多视角，将"晚期返工"转为"早期发现"。',
+            todo:'TODO: 填入真实评审前置发现缺陷数量'},
+          {icon:'♻️', num:'N+', title:'Prompt·模板·工作流跨项目复用次数',
+            desc:'9 个 Agent Prompt、5 套工作流、需求/架构/评审模板沉淀为可复用资产包。',
+            todo:'TODO: 填入资产被其他团队复用次数'},
+        ]
+      },
+      arch:{
+        title:'技术架构 · 七层结构',
+        subtitle:'从用户接口到 LLM Provider 的全链路解耦设计，所有 Agent 通过消息总线协作，证据优先协议保障可追溯性。',
+        note:'※ 架构图为内嵌 SVG，无外部图片依赖；支持离线打开与高清打印。'
+      },
+      matrix:{
+        title:'9 个 Agent × 5 种工作流',
+        subtitle:'点击下方工作流标签，查看该模式下参与角色与执行流程。亮色卡片为本工作流的活跃角色。',
+        agentsTitle:'Agent 角色全景（9 位专业 AI 同事）'
+      },
+      cases:{
+        title:'真实业务案例闭环',
+        subtitle:'按"业务问题 → 协作流程 → 量化指标 → 证据材料"四要素组织，所有内容已按脱敏原则处理。',
+        lbl:{problem:'业务问题',flow:'Agent 协作流程',assets:'可复用资产',metrics:'量化指标（区间估算）',evidence:'证据材料'},
+        items:[
+          {icon:'⚙️', title:'案例 ①：研发效率提升 · 需求澄清与任务拆解',
+            summary:'需求澄清、方案拆解和任务分派耗时长，跨角色沟通容易遗漏风险点。',
+            badges:['研发效率','跨角色','已脱敏'],
+            problem:'传统模式下，需求澄清依赖多轮会议，方案拆解后任务遗漏率高，风险点常在编码或测试阶段才暴露，造成返工。',
+            flow:[
+              '输入：需求说明 + 背景约束 + 目标交付物（脱敏文档）',
+              '由 Idea / Architect / Coder / QA / PMO 多角色 Agent 进行 Debate 工作流',
+              'Judge 收敛输出：PRD 摘要、技术方案、任务清单、风险点、测试建议',
+              '人工复核 → 转化为项目任务卡或评审材料',
+            ],
+            assets:['需求分析 Prompt','研发评审工作流','任务拆解模板','风险与测试点模板'],
+            metrics:[
+              {k:'需求澄清·方案初稿时间节省', v:'30%~50%'},
+              {k:'评审轮次减少',             v:'1~2 轮'},
+              {k:'任务拆解遗漏',             v:'明显下降'},
+              {k:'模板跨项目复用',           v:'多个项目'},
+            ],
+            evidence:['脱敏需求输入文档','Agent Company 完整输出记录','人工修订前后版本对比','任务看板/Jira 截图','评审会议纪要与确认'],
+            todo:'TODO: 替换为真实客户/项目名称（已脱敏），填入实际工时对比表格'
+          },
+          {icon:'🛡️', title:'案例 ②：架构评审与质量前置',
+            summary:'架构、安全、测试风险发现晚，返工成本大；缺乏跨视角统一评审机制。',
+            badges:['架构评审','质量前置','已脱敏'],
+            problem:'架构方案在设计阶段难以面面俱到，安全/性能/可维护性问题往往延后发现，返工成本与上线风险显著。',
+            flow:[
+              '输入：架构草案 + 关键接口 + 约束条件 + 已知风险',
+              'Red-Blue 工作流：Architect/Coder 蓝队提案 → Security/Reviewer/QA/Perf 红队挑战',
+              'Judge 输出风险矩阵、优化建议、待确认问题、补充测试点',
+              '团队修订方案 → 记录采纳情况 → 形成 ADR',
+            ],
+            assets:['架构评审 Prompt','风险分类库','安全/性能/可维护性检查清单','架构评审报告模板'],
+            metrics:[
+              {k:'提前发现缺陷/风险',  v:'3~5 个'},
+              {k:'返工成本下降',       v:'20%~40%'},
+              {k:'关键评审问题闭环率', v:'80%+'},
+              {k:'评审模板跨项目复用', v:'已发生'},
+            ],
+            evidence:['脱敏架构草案','Agent 风险评审输出','方案修改前后版本','缺陷单/风险跟踪表','评审确认记录'],
+            todo:'TODO: 补充真实风险矩阵截图与对应缺陷单链接（脱敏）'
+          },
+        ]
+      },
+      metrics:{
+        title:'量化指标 Dashboard',
+        subtitle:'以下图表展示典型项目"使用前 vs 使用后"对比与资产复用增长。',
+        todo:'TODO: 全部数值为草案预估区间，待真实项目数据回填后更新',
+        charts:{hours:'人工工时节省（小时/项目）',review:'评审轮次（次）',reuse:'资产复用次数（季度）'}
+      },
+      quality:{
+        title:'工程质量证据',
+        subtitle:'已构建并可在仓库中复现的工程质量基线 —— 测试、规模、活跃度、CI 全部可验证。',
+        items:[
+          {icon:'✅', status:'PASSED', num:'133',    title:'pytest 全部通过',      desc:'后端单元测试 + 集成测试'},
+          {icon:'🧹', status:'CLEAN',  num:'0',      title:'ruff lint 错误',       desc:'代码风格与静态检查全绿'},
+          {icon:'🌐', status:'OK',     num:'13',     title:'Web Vitest 全部通过',  desc:'前端 React 19 单元测试'},
+          {icon:'📦', status:'BUILT',  num:'PASS',   title:'Web 生产构建通过',     desc:'Vite + Tailwind + TS 编译无错'},
+          {icon:'📁', status:'SCALE',  num:'100',    title:'源代码文件',           desc:'Python 后端 + React 前端'},
+          {icon:'📏', status:'SCALE',  num:'13,405', title:'代码行数',             desc:'后端 6,936 / 测试 2,114 / 前端 4,355'},
+          {icon:'🌿', status:'ACTIVE', num:'15',     title:'Git 提交',             desc:'master 分支 · 持续迭代中'},
+          {icon:'🐳', status:'READY',  num:'1-Click',title:'Docker 一键部署',      desc:'多阶段构建 + docker-compose'},
+        ],
+        evidenceTitle:'可现场复现的验证清单',
+        evidence:[
+          'git clone + pip install + pytest → 133 passed',
+          'ruff check agent_company/ → 0 errors',
+          'cd web && npm install && npm run build → 构建产物 OK',
+          'cd web && npm run test → Vitest 13 passed',
+          'docker compose up --build → 一键启动后端 + 前端',
+          '后端 :8000 + 前端 :5173 双服务运行',
+          'CLI 命令：agent-company discuss / agents / modes',
+          'API：/api/discuss/stream（SSE）实时推送讨论流程',
+        ]
+      },
+      team:{
+        title:'团队 · 核心成员',
+        subtitle:'5 人协作小组 —— 架构、开发、测试、运维、产品角色齐备。',
+        members:[
+          {initial:'AS', name:'Allen Song', role:'原始作者 · 架构 · 核心开发 (Beyondsoft)',
+           contrib:'项目发起人，负责整体架构、消息总线、Agent 框架、LLM Provider 抽象与 Web/CLI 实现。'},
+          {initial:'02', name:'[TODO: 成员 2]', role:'前端 · React 19 · TypeScript',
+           contrib:'负责 Web UI 五个页面、SSE 流式渲染、i18n、响应式适配。'},
+          {initial:'03', name:'[TODO: 成员 3]', role:'测试 · QA · CI',
+           contrib:'负责 133 个 pytest 用例、13 个 Vitest 用例、CI 流水线与测试覆盖率提升。'},
+          {initial:'04', name:'[TODO: 成员 4]', role:'DevOps · Docker · 部署',
+           contrib:'负责 Docker 多阶段构建、docker-compose、生产环境部署与监控。'},
+          {initial:'05', name:'[TODO: 成员 5]', role:'产品 · 业务对接 · 评审',
+           contrib:'负责业务案例脱敏整理、量化指标采集、客户/团队协作记录归档。'},
+        ],
+        todo:'TODO: 替换为真实团队成员姓名、角色、贡献摘要（建议附 1-2 句关键产出）'
+      },
+      assets:{
+        title:'可复用资产清单',
+        subtitle:'下列资产可直接打包提供给评审委员会，并在新项目中即插即用。',
+        groups:[
+          {icon:'🧠', title:'Prompt 资产', items:['9 个 Agent 角色 Prompt 模板','证据优先输出格式（claim/evidence/risk/next_step）','多角色 Debate 提示词','Red-Blue 对抗提示词','TDD 循环提示词']},
+          {icon:'🔄', title:'工作流模板', items:['Debate → Synthesize','Pair Programming','Red Team vs Blue Team','Spec-first 契约驱动','TDD Loop 红绿重构']},
+          {icon:'📋', title:'文档与检查清单', items:['需求分析模板','技术方案模板','任务拆解模板','架构评审报告','安全/性能/可维护性检查清单']},
+          {icon:'🛠️', title:'工具与基础设施', items:['4 LLM Provider 适配层','消息总线（Pub/Sub）','SSE 流式推送','智能记忆系统','Markdown 一键导出','Docker 一键部署']},
+        ]
+      },
+      footer:{
+        title:'Agent Company',
+        desc:'多 AI 协作讨论与执行框架 —— 让 AI Agent 团队像真实研发组织一样协作。本页面为 Beyondsoft 博彦科技 2026 AI 大奖申报演示，单文件 HTML，离线可用，建议使用现代浏览器（Chrome / Edge / Safari）打开。',
+        legal:'※ 草案版本：部分指标为预估区间，标记 TODO 的内容待真实项目数据填充。所有案例均按脱敏原则处理，已隐去客户名/系统名/账号/业务数据。',
+        scan:'扫码访问 GitHub 仓库'
+      }
+    },
+
+    t_en: {
+      draftRibbon: 'DRAFT VERSION',
+      nav:{value:'Value',arch:'Architecture',matrix:'9×5 Matrix',cases:'Cases',metrics:'Metrics',quality:'Engineering',team:'Team'},
+      hero:{
+        category:'Primary: AI Project Success Award (Team)',
+        fallback:'Fallback: AI Hero Award + AI Contribution Award',
+        tagline:'Multi-AI Collaboration & Execution Framework',
+        subtitle:'Let AI Agent teams collaborate like a real R&D organization — 9 specialist roles, 5 workflows, 4 LLM providers, evidence-first protocol, SSE streaming, smart memory, and Markdown export. Turn "AI productivity" into a reusable, verifiable, quantifiable engineering capability.',
+        ctaGithub:'GitHub Repo',
+        ctaDemo:'View Real Cases',
+        ctaMatrix:'9×5 Workflow Matrix',
+        kpis:[
+          {value:'9',     label:'Specialist Agents'},
+          {value:'5',     label:'Workflows'},
+          {value:'4',     label:'LLM Providers'},
+          {value:'13,405',label:'LOC (100 files)'},
+        ]
+      },
+      value:{
+        title:'Three Core Value Numbers',
+        subtitle:'Turning "AI productivity" into quantifiable, reusable, verifiable engineering capability. Ranges below are draft estimates pending real case data.',
+        items:[
+          {icon:'⏱️', num:'-30~50%', title:'Spec & draft time saved',
+            desc:'Parallel multi-agent proposals + Judge synthesis replaces repetitive alignment meetings.',
+            todo:'TODO: fill real hour-saving data (before vs after)'},
+          {icon:'🔍', num:'+3~5', title:'Risks/defects caught early per review',
+            desc:'Red-Blue + Security/Perf/QA multi-perspective catches "late rework" as "early discovery".',
+            todo:'TODO: fill real defect-count caught before delivery'},
+          {icon:'♻️', num:'N+', title:'Prompts·templates·workflows reused cross-project',
+            desc:'9 agent prompts, 5 workflows, requirement/architecture/review templates as a reusable asset pack.',
+            todo:'TODO: fill real reuse count across teams'},
+        ]
+      },
+      arch:{title:'Architecture · 7 Layers',
+        subtitle:'End-to-end decoupling from UI to LLM provider; all agents collaborate via message bus with evidence-first protocol.',
+        note:'※ Embedded SVG — no external image dependency, fully offline, print-ready.'},
+      matrix:{title:'9 Agents × 5 Workflows',
+        subtitle:'Click a workflow tab to see participating agents and the execution flow. Highlighted cards are active in that workflow.',
+        agentsTitle:'Agent Roster (9 specialist AI colleagues)'},
+      cases:{
+        title:'Real Business Case Loops',
+        subtitle:'Organized as Problem → Collaboration → Quantified Metrics → Evidence. All content is desensitized.',
+        lbl:{problem:'Problem',flow:'Agent Flow',assets:'Reusable Assets',metrics:'Metrics (estimated)',evidence:'Evidence'},
+        items:[
+          {icon:'⚙️', title:'Case ①: R&D Efficiency — Spec Clarification & Task Breakdown',
+            summary:'Long spec clarification, scattered task assignment, frequent risk omissions.',
+            badges:['Efficiency','Cross-role','Desensitized'],
+            problem:'Traditional flow relies on multiple meetings; task breakdown misses items, risks surface late during coding/testing.',
+            flow:['Input: requirements + constraints + deliverables (desensitized)',
+                  'Idea / Architect / Coder / QA / PMO agents run Debate workflow',
+                  'Judge outputs: PRD summary, tech plan, task list, risks, test hints',
+                  'Human review → project tasks / review materials'],
+            assets:['Spec analysis Prompt','R&D review workflow','Task breakdown template','Risk & test-point template'],
+            metrics:[{k:'Spec & draft time saved',v:'30%~50%'},
+                     {k:'Review rounds reduced',v:'1~2 rounds'},
+                     {k:'Task breakdown misses',v:'significantly lower'},
+                     {k:'Cross-project reuse',v:'multiple projects'}],
+            evidence:['Desensitized requirement docs','Full Agent Company output','Manual revision diffs','Jira/Kanban screenshots','Review meeting minutes'],
+            todo:'TODO: replace with real client/project name (desensitized) and real hour comparison'
+          },
+          {icon:'🛡️', title:'Case ②: Architecture Review & Quality Shift-Left',
+            summary:'Late discovery of architecture/security/test risks, high rework cost.',
+            badges:['Architecture','Shift-Left','Desensitized'],
+            problem:'Architecture design is hard to cover everything; security/perf/maintainability issues surface late, causing rework and launch risk.',
+            flow:['Input: architecture draft + key APIs + constraints + known risks',
+                  'Red-Blue workflow: Blue (Architect/Coder) proposes → Red (Security/Reviewer/QA/Perf) challenges',
+                  'Judge outputs risk matrix, optimizations, open questions, additional tests',
+                  'Team revises plan → records adoption → forms ADR'],
+            assets:['Architecture review Prompt','Risk taxonomy','Security/perf/maintainability checklist','Review report template'],
+            metrics:[{k:'Risks/defects caught early',v:'3~5'},
+                     {k:'Rework cost reduced',v:'20%~40%'},
+                     {k:'Key-issue closure rate',v:'80%+'},
+                     {k:'Cross-project reuse',v:'happening'}],
+            evidence:['Desensitized architecture draft','Agent risk-review output','Before/after plan versions','Defect/risk tracker','Review confirmation records'],
+            todo:'TODO: add real risk matrix screenshots & desensitized defect links'
+          },
+        ]
+      },
+      metrics:{title:'Metrics Dashboard',
+        subtitle:'Charts below compare typical "before vs after" usage and asset reuse growth.',
+        todo:'TODO: all values are draft estimates; replace with real project data once collected',
+        charts:{hours:'Hours saved per project',review:'Review rounds',reuse:'Asset reuse count (quarterly)'}},
+      quality:{title:'Engineering Quality Evidence',
+        subtitle:'Reproducible baseline — tests, scale, activity, CI all verifiable.',
+        items:[
+          {icon:'✅', status:'PASSED', num:'133',     title:'pytest all passed',      desc:'backend unit + integration'},
+          {icon:'🧹', status:'CLEAN',  num:'0',       title:'ruff lint errors',       desc:'style & static check clean'},
+          {icon:'🌐', status:'OK',     num:'13',      title:'Web Vitest passed',      desc:'React 19 unit tests'},
+          {icon:'📦', status:'BUILT',  num:'PASS',    title:'Web production build',   desc:'Vite + Tailwind + TS OK'},
+          {icon:'📁', status:'SCALE',  num:'100',     title:'Source files',           desc:'Python backend + React FE'},
+          {icon:'📏', status:'SCALE',  num:'13,405',  title:'Lines of code',          desc:'BE 6,936 / Tests 2,114 / FE 4,355'},
+          {icon:'🌿', status:'ACTIVE', num:'15',      title:'Git commits',            desc:'master · active'},
+          {icon:'🐳', status:'READY',  num:'1-Click', title:'Docker deploy',          desc:'multi-stage + compose'},
+        ],
+        evidenceTitle:'On-site reproducibility checklist',
+        evidence:[
+          'git clone + pip install + pytest → 133 passed',
+          'ruff check agent_company/ → 0 errors',
+          'cd web && npm install && npm run build → build artifact OK',
+          'cd web && npm run test → Vitest 13 passed',
+          'docker compose up --build → one-click start',
+          'Backend :8000 + Frontend :5173 dual-service running',
+          'CLI: agent-company discuss / agents / modes',
+          'API: /api/discuss/stream (SSE) real-time push',
+        ]},
+      team:{title:'Core Team',
+        subtitle:'5-person collaboration unit — architecture, dev, QA, devops, product roles in place.',
+        members:[
+          {initial:'AS', name:'Allen Song', role:'Original Author · Architecture · Core Dev (Beyondsoft)',
+           contrib:'Project founder. Owns architecture, message bus, agent framework, LLM provider abstraction, Web/CLI.'},
+          {initial:'02', name:'[TODO: Member 2]', role:'Frontend · React 19 · TypeScript',
+           contrib:'Owns 5 Web UI pages, SSE rendering, i18n, responsive layout.'},
+          {initial:'03', name:'[TODO: Member 3]', role:'QA · Testing · CI',
+           contrib:'Owns 133 pytest cases, 13 Vitest cases, CI pipeline, coverage improvements.'},
+          {initial:'04', name:'[TODO: Member 4]', role:'DevOps · Docker · Deploy',
+           contrib:'Owns Docker multi-stage build, compose, production deployment & monitoring.'},
+          {initial:'05', name:'[TODO: Member 5]', role:'Product · Business · Reviews',
+           contrib:'Owns case desensitization, metric collection, customer/team collaboration records.'},
+        ],
+        todo:'TODO: replace placeholders with real names, roles, and 1–2 key contributions'},
+      assets:{title:'Reusable Asset Inventory',
+        subtitle:'Below assets are packageable for the review panel and plug-and-play for new projects.',
+        groups:[
+          {icon:'🧠', title:'Prompt Assets', items:['9 Agent role prompts','Evidence-first output format (claim/evidence/risk/next_step)','Multi-agent Debate prompts','Red-Blue confrontation prompts','TDD loop prompts']},
+          {icon:'🔄', title:'Workflow Templates', items:['Debate → Synthesize','Pair Programming','Red vs Blue Team','Spec-first','TDD Loop']},
+          {icon:'📋', title:'Docs & Checklists', items:['Requirement template','Tech plan template','Task breakdown template','Architecture review report','Security/perf/maintainability checklist']},
+          {icon:'🛠️', title:'Tools & Infra', items:['4 LLM Provider adapters','Message bus (Pub/Sub)','SSE streaming','Smart memory system','Markdown export','Docker one-click deploy']},
+        ]},
+      footer:{title:'Agent Company',
+        desc:'Multi-AI collaboration & execution framework — let AI agents collaborate like a real R&D org. This page is a single-file HTML demo for Beyondsoft 2026 AI Awards submission, offline-ready in any modern browser.',
+        legal:'※ Draft version: some metrics are estimated; TODO-tagged items await real project data. All cases are desensitized — client names, system names, accounts, business data are removed.',
+        scan:'Scan to open GitHub repo'}
+    },
+
+    get t(){ return this.lang==='zh' ? this.t_zh : this.t_en; },
+
+    init(){
+      // language sync on html
+      this.$watch('lang', v=>{
+        document.documentElement.lang = v==='zh'?'zh-CN':'en';
+      });
+
+      // QR code (GitHub URL)
+      try{
+        new QRCode(document.getElementById('qr'), {
+          text:'https://github.com/AllenS0104/agent-company',
+          width:128, height:128, colorDark:'#0a0d14', colorLight:'#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }catch(e){ console.warn('qr failed', e); }
+
+      // Charts
+      this.$nextTick(()=>this.renderCharts());
+    },
+
+    renderCharts(){
+      const grid = 'rgba(255,255,255,.08)';
+      const tick = '#9ca3af';
+      Chart.defaults.color = tick;
+      Chart.defaults.borderColor = grid;
+      Chart.defaults.font.family = 'Inter, sans-serif';
+
+      // 1. Hours saved (bar grouped: before vs after across 5 projects)
+      new Chart(document.getElementById('chartHours'),{
+        type:'bar',
+        data:{
+          labels:['项目 A','项目 B','项目 C','项目 D','项目 E'],
+          datasets:[
+            {label:'使用前 / Before', data:[40,55,32,48,60], backgroundColor:'rgba(148,163,184,.55)'},
+            {label:'使用后 / After',  data:[24,30,18,28,33], backgroundColor:'rgba(59,108,246,.85)'},
+          ]
+        },
+        options:{
+          responsive:true, plugins:{legend:{labels:{boxWidth:12}}},
+          scales:{x:{grid:{color:grid}}, y:{grid:{color:grid}, title:{display:true,text:'小时 / Hours'}}}
+        }
+      });
+
+      // 2. Review rounds reduced (line)
+      new Chart(document.getElementById('chartReview'),{
+        type:'line',
+        data:{
+          labels:['Q1','Q2','Q3','Q4'],
+          datasets:[
+            {label:'使用前 / Before', data:[4.2,4.0,4.1,3.9], borderColor:'rgba(248,113,113,.9)', backgroundColor:'rgba(248,113,113,.15)', tension:.3, fill:true},
+            {label:'使用后 / After',  data:[2.8,2.4,2.1,1.8], borderColor:'rgba(34,211,238,.95)', backgroundColor:'rgba(34,211,238,.18)', tension:.3, fill:true},
+          ]
+        },
+        options:{
+          responsive:true, plugins:{legend:{labels:{boxWidth:12}}},
+          scales:{x:{grid:{color:grid}}, y:{grid:{color:grid}, beginAtZero:true, title:{display:true,text:'评审轮次 / Rounds'}}}
+        }
+      });
+
+      // 3. Asset reuse growth (doughnut + cumulative)
+      new Chart(document.getElementById('chartReuse'),{
+        type:'doughnut',
+        data:{
+          labels:['Prompt 模板','工作流','检查清单','报告模板'],
+          datasets:[{data:[12,8,6,5], backgroundColor:['rgba(59,108,246,.85)','rgba(34,211,238,.85)','rgba(168,85,247,.85)','rgba(245,158,11,.85)'], borderColor:'#10141d', borderWidth:2}]
+        },
+        options:{ responsive:true, plugins:{legend:{position:'bottom', labels:{boxWidth:12}}}, cutout:'62%' }
+      });
+    }
+  }
+}
+</script>
+</body>
+</html>
