@@ -2,10 +2,11 @@
 
 多 AI 协作讨论与执行框架 — 让 AI Agent 团队像真实研发组织一样协作
 
-[![Python](https://img.shields.io/badge/Python-3.13+-blue.svg)](https://python.org)
+[![CI](https://github.com/AllenS0104/agent-company-award-2026/actions/workflows/ci.yml/badge.svg)](https://github.com/AllenS0104/agent-company-award-2026/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://python.org)
 [![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-109%20passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-133%20passed-brightgreen.svg)]()
 
 ## ✨ 特性
 

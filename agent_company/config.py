@@ -21,6 +21,15 @@ def _find_env_file() -> Path | None:
     return None
 
 
+def _safe_list(env_var: str, default: list[str]) -> list[str]:
+    """从逗号分隔的环境变量解析为列表，留空或未设置时返回默认值"""
+    raw = os.getenv(env_var)
+    if raw is None:
+        return default
+    items = [item.strip() for item in raw.split(",") if item.strip()]
+    return items or default
+
+
 def _safe_int(env_var: str, default: int) -> int:
     """安全解析整数环境变量，失败时使用默认值并记录警告"""
     raw = os.getenv(env_var)
@@ -73,6 +82,12 @@ class Config:
 
     # 日志
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
+
+    # CORS（逗号分隔的允许来源列表；生产环境必须收紧为实际域名）
+    CORS_ORIGINS: list[str] = _safe_list(
+        "CORS_ORIGINS",
+        ["http://localhost:5173", "http://localhost:8000"],
+    )
 
 
 config = Config()

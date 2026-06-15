@@ -1,0 +1,65 @@
+# VCS
+.git
+.gitignore
+.github
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.egg-info
+.eggs
+build
+dist
+.venv
+venv
+env
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Node / frontend (rebuilt inside container)
+web/node_modules
+web/dist
+web/.vite
+*.log
+npm-debug.log*
+
+# Env / secrets — never bake into image
+.env
+.env.local
+.env.*.local
+*.secret
+
+# Local data / DB
+*.db
+*.sqlite
+*.sqlite3
+data
+agent_company.db
+
+# Tests not needed at runtime
+tests
+
+# IDE / OS
+.vscode
+.idea
+*.swp
+.DS_Store
+Thumbs.db
+
+# Docs / planning (keep README, exclude the rest)
+AWARD_WORKSPACE.md
+BUSINESS_CASES.md
+memory.md
+plan.md
+award.html
+
+# Misc
+*.tmp
+*.bak
+Dockerfile
+.dockerignore
+docker-compose.yml
